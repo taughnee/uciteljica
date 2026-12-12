@@ -128,7 +128,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
     <button class="small alt" id="parrotNow">🦜 Papiga · Parrot round</button>
     <button class="small" id="test">🔊 Test glasova · Test voices</button>
   </div>
-  <p class="note" id="vnote" hidden></p>
+  <div class="note" id="vnote" hidden style="max-width:900px;max-height:40vh;overflow:auto"></div>
 </section>
 
 <section class="screen" id="learn">
@@ -268,7 +268,8 @@ const rank=x=>(/premium/i.test(x.name)?4:/enhanced/i.test(x.name)?3:0)+(/siri/i.
 const best=(list,fav)=>list.sort((p,q)=>(rank(q)+(fav.test(q.name)?2:0))-(rank(p)+(fav.test(p.name)?2:0)))[0]||null;
 const pick=()=>{const v=speechSynthesis.getVoices();
  vHr=best(v.filter(x=>/^hr/i.test(x.lang)),/lana/i);
- vEn=best(v.filter(x=>/^en[-_]US/i.test(x.lang)),/ava/i)||best(v.filter(x=>/^en/i.test(x.lang)),/ava/i)};
+ vEn=best(v.filter(x=>/^en[-_]US/i.test(x.lang)),/ava/i)||best(v.filter(x=>/^en/i.test(x.lang)),/ava/i);
+ try{const h=localStorage.getItem('vHr'),e=localStorage.getItem('vEn');vHr=v.find(x=>x.name===h)||vHr;vEn=v.find(x=>x.name===e)||vEn}catch(e){}};
 if('speechSynthesis' in window){pick();speechSynthesis.onvoiceschanged=pick}
 const say=(text,hr,then)=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=hr?'hr-HR':'en-US';const v=hr?vHr:vEn;if(v)u.voice=v;u.rate=hr?.8:.85;
  if(then)u.onend=then;speechSynthesis.speak(u)}catch(e){}};
@@ -412,10 +413,16 @@ const finish=()=>{const [a,b]=score;
 $('play').onclick=begin;$('again').onclick=()=>show('home');
 all('[data-home]',b=>b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}finish()});
 
-// voice test
-$('test').onclick=()=>{pick();const n=$('vnote');n.hidden=false;
- if(vHr){n.textContent='Hrvatski glas: '+vHr.name+' ✓  English voice: '+(vEn?vEn.name:'default')+' ✓';sayNow('Bravo! Baka nosi bananu.',true,()=>say('Grandma is wearing a banana.',false))}
- else{n.textContent='No Croatian voice found. On the iPad: Settings > Accessibility > Spoken Content > Voices > Croatian, download Lana, then reopen the game.';sayNow('Hello!',false)}};
+// voice picker
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const vlist=()=>{const v=speechSynthesis.getVoices();const hr=v.filter(x=>/^hr/i.test(x.lang)),en=v.filter(x=>/^en/i.test(x.lang));
+ const btn=(x,k,on)=>'<button class="small'+(on?' yes':'')+'" data-k="'+k+'" data-n="'+esc(x.name)+'">'+esc(x.name)+'</button>';
+ $('vnote').innerHTML='<b>Hrvatski</b><div class="row" style="margin:6px 0 12px">'+(hr.map(x=>btn(x,'hr',x===vHr)).join('')||'None found')+'</div>'+
+  '<b>English</b><div class="row" style="margin-top:6px">'+(en.filter(x=>/^en[-_](US|GB|AU|IE)/i.test(x.lang)).map(x=>btn(x,'en',x===vEn)).join('')||'None found')+'</div>'};
+$('test').onclick=()=>{pick();$('vnote').hidden=false;vlist()};
+$('vnote').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=speechSynthesis.getVoices().find(x=>x.name===b.dataset.n);if(!v)return;
+ if(b.dataset.k==='hr'){vHr=v;try{localStorage.setItem('vHr',v.name)}catch(e){}sayNow('Bravo! Baka nosi bananu.',true)}
+ else{vEn=v;try{localStorage.setItem('vEn',v.name)}catch(e){}sayNow('Grandma is wearing a banana.',false)}vlist()};
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});

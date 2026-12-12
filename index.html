@@ -231,9 +231,10 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
   <div class="hero" id="eHero">🏆</div>
   <h1 id="eTitle"></h1>
   <div class="score"><span class="chip t sT"></span><span class="chip c sC"></span></div>
-  <div class="row"><button class="big go" id="again">Igraj opet · Play again</button></div>
+  <div class="row"><button class="big go" id="again">Igraj opet · Play again</button><button class="big alt" id="endHome">🏠 Početak · Home</button></div>
 </section>
 
+<button class="small" id="homeB" hidden style="position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:6">🏠 Početak · Home</button>
 <div id="party" hidden><div class="hero" id="yHero"></div><h1 id="yTxt"></h1><div class="pts" id="yPts"></div></div>
 <div id="conf"></div>
 
@@ -260,7 +261,7 @@ const $=id=>document.getElementById(id);
 const all=(sel,f)=>document.querySelectorAll(sel).forEach(f);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const team=t=>{document.body.classList.toggle('teta',t===0);document.body.classList.toggle('cure',t===1)};
-const show=(id,t=-1)=>{team(t);all('.screen',s=>s.classList.toggle('on',s.id===id));paint()};
+const show=(id,t=-1)=>{team(t);$('homeB').hidden=id==='home';all('.screen',s=>s.classList.toggle('on',s.id===id));paint()};
 
 // voices
 let vHr=null,vEn=null;
@@ -410,7 +411,9 @@ const finish=()=>{const [a,b]=score;
  $('eTitle').textContent=a>b?'Teta pobjeđuje! · Auntie wins!':b>a?'Cure pobjeđuju! · The girls win!':'Neriješeno! · It is a tie!';
  $('eHero').textContent=a===b?'🤝':'🏆';show('end',a>b?0:b>a?1:-1);fanfare();confetti(220);setTimeout(()=>{confetti(200);fanfare()},1200);setTimeout(()=>confetti(200),2400);
  sayNow(a>b?'Teta pobjeđuje!':b>a?'Cure pobjeđuju!':'Neriješeno!',true)};
-$('play').onclick=begin;$('again').onclick=()=>show('home');
+$('play').onclick=begin;$('again').onclick=begin;
+$('endHome').onclick=()=>$('homeB').click();
+$('homeB').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}clearTimeout(hTimer);$('flip').hidden=true;$('party').hidden=true;partyDone=null;show('home')};
 all('[data-home]',b=>b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}finish()});
 
 // voice picker

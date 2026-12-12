@@ -86,6 +86,13 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #flip{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px;background:inherit;z-index:5}
 .flipin{animation:flipin .45s}
 @keyframes flipin{from{transform:rotateY(90deg)}to{transform:none}}
+.tile{background:var(--card);flex-direction:column}
+.tile .tp{font-size:clamp(40px,9vmin,90px);line-height:1}
+.tile.mo{background:var(--blue)}.tile.mx{background:var(--pink)}
+.tile .mk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 clamp(70px,16vmin,160px)/1 Poppins,system-ui,sans-serif}
+.tile.mo .tp,.tile.mx .tp{opacity:.35}
+.potato{font-size:clamp(90px,18vmin,180px);line-height:1;animation:shake var(--sp,.6s) infinite}
+@keyframes shake{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 /* stars */
 .stars{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .star{font-size:clamp(44px,8vw,70px);line-height:1;padding:6px 10px;min-height:0;background:var(--card)}
@@ -117,6 +124,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
   <p>Teta i cure uče jedna drugu. · Auntie and the girls teach each other.</p>
   <button class="big go" id="play">Igraj · Play</button>
   <div class="row">
+    <button class="small alt" id="potatoNow">🥔 Vrući krumpir · Hot potato</button>
     <button class="small alt" id="parrotNow">🦜 Papiga · Parrot round</button>
     <button class="small" id="test">🔊 Test glasova · Test voices</button>
   </div>
@@ -165,11 +173,38 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 </div>
 
 <section class="screen" id="between">
-  <div class="hero">🎉</div>
-  <h2>Kvadrat gotov! · Square done!</h2>
+  <div class="hero" id="bHero">🏆</div>
+  <h2 id="bTitle"></h2>
   <div class="score"><span class="chip t sT"></span><span class="chip c sC"></span></div>
-  <div class="row"><button class="big go" id="nextSet">9 novih riječi · 9 new words</button></div>
-  <div class="row"><button class="big alt" id="toParrot">🦜 Papiga · Parrot round</button></div>
+  <div class="row"><button class="big go" id="tttAgain">❌⭕ Opet · Play again</button></div>
+  <div class="row"><button class="small alt" id="toParrot">🦜 Papiga · Parrot round</button><button class="small" id="nextSet">9 novih riječi · 9 new words</button></div>
+</section>
+
+<section class="screen" id="hIntro">
+  <div class="hero">🥔</div>
+  <h2>Vrući krumpir · Hot potato</h2>
+  <p>The iPad says a crazy sentence. Repeat it, then tap Pass and hand it over, fast!</p>
+  <p>iPad kaže ludu rečenicu. Ponovite je, dodirnite Dodaj i brzo dodajte iPad!</p>
+  <p>Whoever holds it at the BUM loses. · Tko ga drži kad zazvoni BUM, gubi.</p>
+  <button class="big go" id="hStart">Kreni! · Go!</button>
+</section>
+
+<section class="screen" id="potato">
+  <div class="potato" id="spud">🥔</div>
+  <div class="banner" id="hWho" style="font-size:clamp(24px,4vw,40px)"></div>
+  <div class="card" style="max-height:40vh">
+    <div class="pic" id="hPic" style="font-size:clamp(80px,16vmin,160px)"></div>
+    <div class="word" id="hTxt"></div>
+  </div>
+  <button class="big alt" id="hPass">Dodaj! · Pass! ➜</button>
+</section>
+
+<section class="screen" id="boomS">
+  <div class="hero">💥</div>
+  <h1>BUM!</h1>
+  <h2 id="kTitle"></h2>
+  <div class="pts" id="kPts" style="font:700 clamp(30px,6vw,56px)/1 Poppins,system-ui,sans-serif;background:var(--card);border:4px solid var(--ink);border-radius:999px;padding:10px 30px"></div>
+  <div class="row"><button class="big go" id="hAgain">Opet! · Again!</button><button class="big alt" id="hDone">🏆 Pobjednik · Winner</button></div>
 </section>
 
 <section class="screen" id="pIntro">
@@ -247,6 +282,8 @@ const tone=(f,t0,d,type='sine',f2,vol=.25)=>{ac=ac||new (window.AudioContext||wi
  o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d)};
 const fanfare=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.25,'triangle',null,.22));
  [1047,1319,1568].forEach(f=>tone(f,.5,.9,'triangle',null,.14));tone(262,.5,.9,'square',null,.06)};
+const tick=()=>tone(1200,0,.04,'square',null,.08);
+const buzz=()=>{tone(110,0,1.1,'sawtooth',90,.35);tone(116,0,1.1,'square',95,.2)};
 const boing=()=>{tone(300,0,.4,'sine',90,.3);tone(180,.18,.3,'triangle',400,.12)};
 
 // score
@@ -293,27 +330,60 @@ const afterTry=()=>{if(tTeam===0){tTeam=1;tryTurn()}else{li++;li<9?learn():start
 $('tYes').onclick=()=>party(tTeam,1,afterTry);
 $('tNo').onclick=()=>nope($('tCard'),afterTry);
 
-// the square
-let tiles=[],gTeam=0,open=-1;
-const startGrid=()=>{tiles=shuffle(set).map(w=>({w,got:[false,false]}));gTeam=0;drawGrid()};
-const drawGrid=()=>{const c=T[gTeam];$('gWho').textContent=c.who;
- $('gHow').textContent=gTeam===0?'Tap a card, then say it in Croatian.':'Dodirnite karticu i recite na engleskom.';
- $('grid').innerHTML=tiles.map((x,i)=>{const done=x.got[0]&&x.got[1],mine=x.got[gTeam]&&!done;
-  return '<div class="tile'+(done?' up':'')+(mine?' mine':'')+'" data-i="'+i+'">'+(done?x.w[0]:'<span class="q">?</span>')+
-  '<div class="dots">'+(x.got[0]?'<span class="d t"></span>':'')+(x.got[1]?'<span class="d c"></span>':'')+'</div></div>'}).join('');
+// tic-tac-toe: Teta = O (blue), cure = X (pink)
+let tiles=[],gTeam=0,open=-1,first=0;
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const startGrid=()=>{tiles=shuffle(set).map(w=>({w,mark:-1}));gTeam=first;drawGrid()};
+const drawGrid=()=>{$('gWho').textContent=gTeam===0?"Teta's turn! You are O":'Cure, vaš red! Vi ste X';
+ $('gHow').textContent=gTeam===0?'Pick a square and say the word in Croatian.':'Odaberite kvadrat i recite riječ na engleskom.';
+ $('grid').innerHTML=tiles.map((x,i)=>'<div class="tile'+(x.mark===0?' mo':x.mark===1?' mx':'')+'" data-i="'+i+'"><span class="tp">'+x.w[0]+'</span>'+
+  (x.mark===0?'<span class="mk">O</span>':x.mark===1?'<span class="mk">X</span>':'')+'</div>').join('');
  show('gridS',gTeam)};
 $('grid').onclick=e=>{const el=e.target.closest('.tile');if(!el)return;const i=+el.dataset.i,x=tiles[i];
- if(x.got[gTeam])return;open=i;const c=T[gTeam];
+ if(x.mark!==-1)return;open=i;const c=T[gTeam];
  $('fWho').textContent=c.who;$('fPic').textContent=x.w[0];$('fAns').hidden=true;$('fCheck').textContent=c.check;$('fYes').textContent=c.yes;$('fNo').textContent=c.no;
  $('fStep1').hidden=false;$('fStep2').hidden=true;$('flip').hidden=false;const fc=$('fCard');fc.classList.remove('flipin');void fc.offsetWidth;fc.classList.add('flipin')};
 $('fCheck').onclick=()=>{const w=tiles[open].w;$('fAns').textContent=ansOf(w,gTeam);$('fAns').hidden=false;$('fStep1').hidden=true;$('fStep2').hidden=false;sayNow(ansOf(w,gTeam),gTeam===0)};
 $('fPic').onclick=()=>{if(!$('fAns').hidden){const w=tiles[open].w;sayNow(ansOf(w,gTeam),gTeam===0)}};
-const nextGrid=()=>{$('flip').hidden=true;if(tiles.every(x=>x.got[0]&&x.got[1]))return show('between');
- const other=1-gTeam;if(tiles.some(x=>!x.got[other]))gTeam=other;drawGrid()};
-$('fYes').onclick=()=>{tiles[open].got[gTeam]=true;party(gTeam,1,nextGrid)};
+const winner=()=>{for(const l of LINES){const m=tiles[l[0]].mark;if(m!==-1&&l.every(i=>tiles[i].mark===m))return m}return -1};
+const tttEnd=w=>{first=w===-1?1-first:1-w;
+ $('bHero').textContent=w===-1?'🤝':'🏆';
+ $('bTitle').textContent=w===0?'Teta pobjeđuje! · Auntie wins!':w===1?'Cure pobjeđuju! · The girls win!':'Neriješeno! · It is a tie!';
+ show('between',w);if(w!==-1){fanfare();confetti(220);setTimeout(()=>{confetti(200);fanfare()},1000)}};
+const nextGrid=()=>{$('flip').hidden=true;const w=winner();
+ if(w!==-1){score[w]+=5;paint();drawGrid();return setTimeout(()=>tttEnd(w),600)}
+ if(tiles.every(x=>x.mark!==-1))return tttEnd(-1);
+ gTeam=1-gTeam;drawGrid()};
+$('fYes').onclick=()=>{tiles[open].mark=gTeam;party(gTeam,1,nextGrid)};
 $('fNo').onclick=()=>nope($('fCard'),nextGrid);
-$('gDone').onclick=()=>show('between');
+$('gDone').onclick=()=>tttEnd(-1);
+$('tttAgain').onclick=startGrid;
 $('nextSet').onclick=()=>{setNo++;startSet()};
+
+// ---- Part 4: hot potato
+const POTATO=[
+ ['🐄🩰','Krava pleše balet.','The cow is dancing ballet.'],['👵🍝','Baka ima špagete u kosi.','Grandma has spaghetti in her hair.'],
+ ['🐔🚀','Kokoš leti na Mjesec.','The chicken is flying to the moon.'],['🧦🍲','Moja čarapa je u juhi.','My sock is in the soup.'],
+ ['🐱👑','Mačka je kraljica.','The cat is the queen.'],['🥔🎸','Krumpir svira gitaru.','The potato is playing the guitar.'],
+ ['🐶🩲','Pas nosi gaće na glavi.','The dog is wearing underpants on his head.'],['🎅🛁','Djed Mraz se kupa u mlijeku.','Santa is taking a bath in milk.'],
+ ['🐷💃','Prase pleše na stolu.','The pig is dancing on the table.'],['🍌📞','Banana zove baku.','The banana is calling grandma.'],
+ ['🐟🚲','Riba vozi bicikl.','The fish is riding a bike.'],['👟🧀','Moja cipela smrdi kao sir.','My shoe smells like cheese.']
+];
+let hq=[],hi=0,hTeam=0,hTimer=null,hEnd=0,hLen=0;
+const hLine=()=>{const s=hq[hi%hq.length];return hTeam===0?s[1]:s[2]};
+const hCard=()=>{const s=hq[hi%hq.length];$('hWho').textContent=hTeam===0?'Teta, say it in Croatian, then pass!':'Cure, recite na engleskom i dodajte!';
+ $('hPic').textContent=s[0];$('hTxt').textContent=hLine();team(hTeam);setTimeout(()=>sayNow(hLine(),hTeam===0),150)};
+const hLoop=()=>{const left=hEnd-Date.now();
+ if(left<=0){try{speechSynthesis.cancel()}catch(e){}buzz();const loser=hTeam,w=1-loser;score[w]+=3;paint();
+  $('kTitle').textContent=loser===0?'Teta drži krumpir! · Auntie has the potato!':'Cure drže krumpir! · The girls have the potato!';
+  $('kPts').textContent='+3 ★ '+(w===0?'Teta':'Cure');show('boomS',loser);confetti(120);return}
+ const r=left/hLen;tick();$('spud').style.setProperty('--sp',(.15+.5*r)+'s');hTimer=setTimeout(hLoop,170+600*r)};
+const hGo=()=>{hq=shuffle(POTATO);hi=0;hLen=(25+Math.random()*25)*1000;hEnd=Date.now()+hLen;show('potato',hTeam);hCard();clearTimeout(hTimer);hLoop()};
+$('hPass').onclick=()=>{hi++;hTeam=1-hTeam;hCard()};
+$('hPic').onclick=()=>sayNow(hLine(),hTeam===0);
+$('hStart').onclick=hGo;$('hAgain').onclick=hGo;$('hDone').onclick=()=>finish();
+$('potatoNow').onclick=()=>{score=[0,0];show('hIntro')};
+
 
 // ---- Part 2: parrot
 let pq=[],pi=0;const PTURNS=10;
@@ -323,7 +393,7 @@ $('parrotNow').onclick=()=>{score=[0,0];parrotIntro()};
 $('pStart').onclick=()=>{pq=shuffle(SILLY);pi=0;pTurn()};
 const pTeam=()=>pi%2;
 const pLine=()=>{const s=pq[pi%pq.length];return pTeam()===0?s[1]:s[2]};
-const pTurn=()=>{if(pi>=PTURNS)return finish();const t=pTeam(),s=pq[pi%pq.length];
+const pTurn=()=>{if(pi>=PTURNS)return show('hIntro');const t=pTeam(),s=pq[pi%pq.length];
  $('pProg').textContent=(pi+1)+' / '+PTURNS;
  $('pWho').textContent=t===0?"Teta's turn! Copy it in Croatian.":'Cure, vaš red! Ponovite na engleskom.';
  $('pPic').textContent=s[0];$('pTxt').textContent=pLine();

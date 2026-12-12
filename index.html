@@ -91,7 +91,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .tile.mo{background:var(--blue)}.tile.mx{background:var(--pink)}
 .tile .mk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 clamp(70px,16vmin,160px)/1 Poppins,system-ui,sans-serif}
 .tile.mo .tp,.tile.mx .tp{opacity:.35}
-.potato{font-size:clamp(90px,18vmin,180px);line-height:1;animation:shake var(--sp,.6s) infinite}
+.potato{font-size:clamp(70px,13vmin,140px);line-height:1;animation:shake var(--sp,.6s) infinite}
 @keyframes shake{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
 /* stars */
 .stars{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
@@ -192,7 +192,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 <section class="screen" id="potato">
   <div class="potato" id="spud">🥔</div>
   <div class="banner" id="hWho" style="font-size:clamp(24px,4vw,40px)"></div>
-  <div class="card" style="max-height:40vh">
+  <div class="card" style="max-height:none">
     <div class="pic" id="hPic" style="font-size:clamp(80px,16vmin,160px)"></div>
     <div class="word" id="hTxt"></div>
   </div>
@@ -248,16 +248,11 @@ const WORDS=[
  ['🏫','škola','school'],['📕','knjiga','book'],['✏️','olovka','pencil'],['👟','cipela','shoe'],['🧢','kapa','hat'],
  ['🎄','bor','Christmas tree'],['❄️','snijeg','snow'],['🎁','poklon','present'],['👵','baka','grandma']
 ];
-const SILLY=[
- ['👵🍌','Baka nosi bananu.','Grandma is wearing a banana.'],['🐱📝','Mačka jede moju zadaću.','The cat is eating my homework.'],
- ['🐶🚗','Pas vozi auto.','The dog is driving a car.'],['🐄🏫','Krava je u školi.','The cow is at school.'],
- ['🐔🎤','Kokoš pjeva.','The chicken is singing.'],['🧀🧢','Imam kapu od sira.','I have a cheese hat.'],
- ['🍦🙆‍♀️','Sladoled mi je na glavi.','The ice cream is on my head.'],['🎅🍲','Djed Mraz jede juhu.','Santa is eating soup.'],
- ['🥔💃','Krumpir pleše.','The potato is dancing.'],['👟🍲','Moja cipela je puna juhe.','My shoe is full of soup.'],
- ['🐷🛁','Prase se kupa u čokoladi.','The pig is taking a bath in chocolate.'],['👵🛹','Baka vozi skejt.','Grandma is riding a skateboard.']
-];
+const SILLY=[['p01','Mačka mi je pojela zadaću.','The cat ate my homework.'],['p02','Pas vozi auto.','The dog is driving the car.'],['p03','Krava ide u školu.','The cow goes to school.'],['p04','Kokoš pjeva pjesmu.','The chicken is singing a song.'],['p05','Baka se vozi na skejtu.','Grandma is riding a skateboard.'],['p06','Djed Mraz jede juhu.','Santa is eating soup.'],['p07','Krumpir pleše.','The potato is dancing.'],['p08','U cipeli mi je juha.','There is soup in my shoe.'],['p09','Prase se kupa u čokoladi.','The pig is bathing in chocolate.'],['p10','Baka ima bananu na glavi.','Grandma has a banana on her head.'],['p11','Imam sir na glavi.','I have cheese on my head.'],['p12','Sladoled mi je na nosu.','I have ice cream on my nose.']];
+const POTATO=[['h01','Krava pleše balet.','The cow is dancing ballet.'],['h02','Baka ima špagete u kosi.','Grandma has spaghetti in her hair.'],['h03','Kokoš leti na Mjesec.','The chicken is flying to the moon.'],['h04','Moja čarapa je u juhi.','My sock is in the soup.'],['h05','Mačka je kraljica.','The cat is the queen.'],['h06','Krumpir svira gitaru.','The potato is playing the guitar.'],['h07','Pas ima gaće na glavi.','The dog has underpants on his head.'],['h08','Djed Mraz se kupa u mlijeku.','Santa is taking a bath in milk.'],['h09','Prase pleše na stolu.','The pig is dancing on the table.'],['h10','Banana zove baku.','The banana is calling grandma.'],['h11','Riba vozi bicikl.','The fish is riding a bike.'],['h12','Cipela mi smrdi na sir.','My shoe smells like cheese.']];
 const CHEERS=[['BRAVO!','🏆'],['SUPER!','🦄'],['TOČNO!','🌟'],['AMAZING!','🚀'],['WOW!','🤩'],['GENIJALNO!','👑'],['YES!','🎉'],['ODLIČNO!','🥇']];
 const $=id=>document.getElementById(id);
+const setPic=(el,p)=>{if(/^[ph]\d\d$/.test(p)){el.innerHTML='<img src="img/'+p+'.jpg" alt="" style="height:min(22vh,260px);width:auto;max-width:100%;border-radius:18px;display:block;margin:auto">'}else el.textContent=p};
 const all=(sel,f)=>document.querySelectorAll(sel).forEach(f);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const team=t=>{document.body.classList.toggle('teta',t===0);document.body.classList.toggle('cure',t===1)};
@@ -272,9 +267,21 @@ const pick=()=>{const v=speechSynthesis.getVoices();
  vEn=best(v.filter(x=>/^en[-_]US/i.test(x.lang)),/ava/i)||best(v.filter(x=>/^en/i.test(x.lang)),/ava/i);
  try{const h=localStorage.getItem('vHr'),e=localStorage.getItem('vEn');vHr=v.find(x=>x.name===h)||vHr;vEn=v.find(x=>x.name===e)||vEn}catch(e){}};
 if('speechSynthesis' in window){pick();speechSynthesis.onvoiceschanged=pick}
-const say=(text,hr,then)=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=hr?'hr-HR':'en-US';const v=hr?vHr:vEn;if(v)u.voice=v;u.rate=hr?.8:.85;
+const slug=t=>t.normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const CLIP={};
+WORDS.forEach(w=>{CLIP['hr|'+w[1]]='hr-'+slug(w[1]);CLIP['en|'+w[2]]='en-'+slug(w[2])});
+[...SILLY,...POTATO].forEach(s=>{CLIP['hr|'+s[1]]='hr-'+s[0];CLIP['en|'+s[2]]='en-'+s[0]});
+['Bravo!','Teta pobjeđuje!','Cure pobjeđuju!','Neriješeno!'].forEach(t=>CLIP['hr|'+t]='hr-'+slug(t));
+const BLOB={};
+const loadClips=()=>{[...new Set(Object.values(CLIP))].forEach(c=>{if(BLOB[c])return;fetch('audio/'+c+'.mp3').then(r=>r.ok?r.blob():null).then(b=>{if(b)BLOB[c]=URL.createObjectURL(b)}).catch(()=>{})})};
+if(location.protocol==='https:')setTimeout(loadClips,300);
+const AU=new Audio();AU.preload='auto';let auThen=null;AU.onended=()=>{const f=auThen;auThen=null;f&&f()};
+const tts=(text,hr,then)=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=hr?'hr-HR':'en-US';const v=hr?vHr:vEn;if(v)u.voice=v;u.rate=hr?.8:.85;
  if(then)u.onend=then;speechSynthesis.speak(u)}catch(e){}};
-const sayNow=(text,hr,then)=>{try{speechSynthesis.cancel()}catch(e){}say(text,hr,then)};
+const say=(text,hr,then)=>{const c=CLIP[(hr?'hr|':'en|')+text];
+ if(!c)return tts(text,hr,then);
+ auThen=then||null;AU.src=BLOB[c]||('audio/'+c+'.mp3');AU.currentTime=0;const p=AU.play();if(p&&p.catch)p.catch(()=>{auThen=null;tts(text,hr,then)})};
+const sayNow=(text,hr,then)=>{try{speechSynthesis.cancel()}catch(e){}try{AU.pause()}catch(e){}auThen=null;say(text,hr,then)};
 
 // sounds
 let ac=null;
@@ -363,18 +370,10 @@ $('tttAgain').onclick=startGrid;
 $('nextSet').onclick=()=>{setNo++;startSet()};
 
 // ---- Part 4: hot potato
-const POTATO=[
- ['🐄🩰','Krava pleše balet.','The cow is dancing ballet.'],['👵🍝','Baka ima špagete u kosi.','Grandma has spaghetti in her hair.'],
- ['🐔🚀','Kokoš leti na Mjesec.','The chicken is flying to the moon.'],['🧦🍲','Moja čarapa je u juhi.','My sock is in the soup.'],
- ['🐱👑','Mačka je kraljica.','The cat is the queen.'],['🥔🎸','Krumpir svira gitaru.','The potato is playing the guitar.'],
- ['🐶🩲','Pas nosi gaće na glavi.','The dog is wearing underpants on his head.'],['🎅🛁','Djed Mraz se kupa u mlijeku.','Santa is taking a bath in milk.'],
- ['🐷💃','Prase pleše na stolu.','The pig is dancing on the table.'],['🍌📞','Banana zove baku.','The banana is calling grandma.'],
- ['🐟🚲','Riba vozi bicikl.','The fish is riding a bike.'],['👟🧀','Moja cipela smrdi kao sir.','My shoe smells like cheese.']
-];
 let hq=[],hi=0,hTeam=0,hTimer=null,hEnd=0,hLen=0;
 const hLine=()=>{const s=hq[hi%hq.length];return hTeam===0?s[1]:s[2]};
 const hCard=()=>{const s=hq[hi%hq.length];$('hWho').textContent=hTeam===0?'Teta, say it in Croatian, then pass!':'Cure, recite na engleskom i dodajte!';
- $('hPic').textContent=s[0];$('hTxt').textContent=hLine();team(hTeam);setTimeout(()=>sayNow(hLine(),hTeam===0),150)};
+ setPic($('hPic'),s[0]);$('hTxt').textContent=hLine();team(hTeam);setTimeout(()=>sayNow(hLine(),hTeam===0),150)};
 const hLoop=()=>{const left=hEnd-Date.now();
  if(left<=0){try{speechSynthesis.cancel()}catch(e){}buzz();const loser=hTeam,w=1-loser;score[w]+=3;paint();
   $('kTitle').textContent=loser===0?'Teta drži krumpir! · Auntie has the potato!':'Cure drže krumpir! · The girls have the potato!';
@@ -398,7 +397,7 @@ const pLine=()=>{const s=pq[pi%pq.length];return pTeam()===0?s[1]:s[2]};
 const pTurn=()=>{if(pi>=PTURNS)return show('hIntro');const t=pTeam(),s=pq[pi%pq.length];
  $('pProg').textContent=(pi+1)+' / '+PTURNS;
  $('pWho').textContent=t===0?"Teta's turn! Copy it in Croatian.":'Cure, vaš red! Ponovite na engleskom.';
- $('pPic').textContent=s[0];$('pTxt').textContent=pLine();
+ setPic($('pPic'),s[0]);$('pTxt').textContent=pLine();
  $('pRate').textContent=t===0?'Cure, koliko zvjezdica za tetu?':'Teta, how many stars for the girls?';
  $('stars').innerHTML=[1,2,3,4,5].map(n=>'<button class="star" data-n="'+n+'" aria-label="'+n+' stars">'+'⭐'.repeat(1)+'<br><span style="font-size:20px">'+n+'</span></button>').join('');
  show('parrot',t);setTimeout(()=>sayNow(pLine(),t===0),300)};
@@ -422,7 +421,7 @@ const vlist=()=>{const v=speechSynthesis.getVoices();const hr=v.filter(x=>/^hr/i
  const btn=(x,k,on)=>'<button class="small'+(on?' yes':'')+'" data-k="'+k+'" data-n="'+esc(x.name)+'">'+esc(x.name)+'</button>';
  $('vnote').innerHTML='<b>Hrvatski</b><div class="row" style="margin:6px 0 12px">'+(hr.map(x=>btn(x,'hr',x===vHr)).join('')||'None found')+'</div>'+
   '<b>English</b><div class="row" style="margin-top:6px">'+(en.filter(x=>/^en[-_](US|GB|AU|IE)/i.test(x.lang)).map(x=>btn(x,'en',x===vEn)).join('')||'None found')+'</div>'};
-$('test').onclick=()=>{pick();$('vnote').hidden=false;vlist()};
+$('test').onclick=()=>{pick();$('vnote').hidden=false;vlist();sayNow('krava',true,()=>say('cow',false))};
 $('vnote').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=speechSynthesis.getVoices().find(x=>x.name===b.dataset.n);if(!v)return;
  if(b.dataset.k==='hr'){vHr=v;try{localStorage.setItem('vHr',v.name)}catch(e){}sayNow('Bravo! Baka nosi bananu.',true)}
  else{vEn=v;try{localStorage.setItem('vEn',v.name)}catch(e){}sayNow('Grandma is wearing a banana.',false)}vlist()};

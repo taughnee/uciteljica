@@ -55,6 +55,8 @@ button:active{transform:translateY(2px)}
 .ok{background:var(--ok)}
 .hint{color:var(--hint);font-size:15px;text-align:center}
 #infoB{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:20;width:48px;height:48px;min-height:0;padding:0;font-size:24px;border-radius:50%}
+#enB{position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(72px + env(safe-area-inset-right));z-index:20;width:48px;height:48px;min-height:0;padding:0;font-size:16px;border-radius:50%}
+#enBox{position:fixed;top:calc(70px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:21;width:min(340px,80vw);background:#fff;border:2px solid var(--ink);border-radius:18px;padding:12px 16px;font-size:16px;line-height:1.35}
 #infoB.on{background:var(--ok)}
 #homeB{position:fixed;top:calc(14px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));z-index:20;font-weight:500;font-size:17px;min-height:44px;padding:6px 16px}
 /* home */
@@ -131,6 +133,8 @@ button:active{transform:translateY(2px)}
 <body>
 <button id="homeB" hidden>🏠 Home</button>
 <button id="infoB" hidden aria-label="Upute">?</button>
+<button id="enB" hidden>EN</button>
+<div id="enBox" hidden></div>
 
 <section class="screen on" id="home">
   <h1>Učiteljica</h1>
@@ -274,7 +278,7 @@ drawWho();
 
 const INFO={flipS:'flip',tttS:'ttt',findS:'find',parS:'parrot'};
 const show=(id,s=-1)=>{document.body.classList.toggle('s0',s===0);document.body.classList.toggle('s1',s===1);
- $('homeB').hidden=id==='home';$('infoB').hidden=!INFO[id];all('.screen',x=>x.classList.toggle('on',x.id===id))};
+ $('homeB').hidden=id==='home';$('infoB').hidden=!INFO[id];$('enB').hidden=!INFO[id];$('enBox').hidden=true;all('.screen',x=>x.classList.toggle('on',x.id===id))};
 
 // audio: ElevenLabs clips, phone voice as backup
 const slug=t=>t.normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -310,7 +314,7 @@ const confetti=n=>{const c=$('conf');const cols=['#5b8def','#f06aa6','#ffd27a','
 let partyDone=null;
 const party=(s,label,then)=>{const ch=CHEERS[Math.random()*CHEERS.length|0];$('yHero').textContent=ch[1];$('yTxt').textContent=ch[0];$('yPts').textContent=label;
  $('party').style.background=s===0?'var(--bm)':'var(--pm)';$('party').hidden=false;fanfare();confetti(160);setTimeout(()=>confetti(90),700);say('Bravo!',true);
- partyDone=()=>{$('party').hidden=true;partyDone=null;then&&then()};setTimeout(()=>partyDone&&partyDone(),2400)};
+ partyDone=()=>{$('party').hidden=true;partyDone=null;then&&then()};setTimeout(()=>partyDone&&partyDone(),1700)};
 $('party').onclick=()=>partyDone&&partyDone();
 const nope=(el,then)=>{boing();el.classList.remove('wobble');void el.offsetWidth;el.classList.add('wobble');setTimeout(then,800)};
 const finish=(w,again)=>{$('ov').hidden=true;$('eHero').textContent=w===-1?'🤝':'🏆';
@@ -328,7 +332,7 @@ const reveal=()=>{$('oAns').textContent=oIt.ans;$('oStep1').hidden=true;$('oStep
 $('oHear').onclick=reveal;$('oHear2').onclick=()=>say(oIt.ans,oIt.hr);
 $('oPic').onclick=()=>{if(!$('oStep2').hidden)say(oIt.ans,oIt.hr)};
 $('oYes').onclick=()=>{$('ov').hidden=true;const f=oDone;oDone=null;f&&f(true)};
-$('oNo').onclick=()=>{const f=oDone;oDone=null;nope($('oCard'),()=>{$('ov').hidden=true;f&&f(false)})};
+$('oNo').onclick=()=>{const f=oDone;oDone=null;boing();$('ov').hidden=true;f&&f(false)};
 
 // ---- Flip it: each side has its own 4x4 of face-down blocks
 let F=null;
@@ -404,6 +408,12 @@ $('infoB').onclick=()=>{const b=$('infoB');if(b.classList.contains('on')){try{AU
  try{speechSynthesis.cancel()}catch(e){}auThen=()=>b.classList.remove('on');AU.src=BLOB[c]||('audio/'+c+'.mp3');AU.currentTime=0;b.classList.add('on');
  const p=AU.play();if(p&&p.catch)p.catch(()=>b.classList.remove('on'))};
 ['flip','ttt','find','parrot'].forEach(g=>['vi','ti'].forEach(f=>{const c='i-'+g+'-'+f;CLIP['hr|'+c]=c}));
+const EN={flip:'Flip one block and say the word. Tap Listen to check. If it was right, the block is yours. First to fill all their blocks wins!',
+ ttt:'Girls are X, Tani is O. Pick a square and say the word. Tap Listen to check. If it was right, the square is yours. Three in a row wins!',
+ find:"On Tani's turn the girls circle something and Tani says it in Croatian. On the girls' turn Tani circles and they say it in English. Right answer = 1 point.",
+ parrot:'Tap Listen, then repeat it like a parrot. The other side gives 1 to 5 stars.'};
+$('enB').onclick=e=>{e.stopPropagation();const b=$('enBox');if(!b.hidden){b.hidden=true;return}const g=INFO[document.querySelector('.screen.on').id];b.textContent=EN[g]||'';b.hidden=false};
+document.addEventListener('pointerdown',e=>{if(e.target.id!=='enB')$('enBox').hidden=true});
 // navigation
 const GO={flip:flipStart,ttt:tttStart,find:findStart,parrot:parStart,learn:()=>{LS=0;LI=0;learnDraw()}};
 all('[data-g]',b=>b.onclick=()=>GO[b.dataset.g]());

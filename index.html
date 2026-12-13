@@ -228,7 +228,7 @@ const SPOTS={
  h08:[['djed',.5,.32,.2],['kada',.45,.74,.22],['mlijeko',.91,.78,.1]],
  h09:[['prase',.46,.3,.22],['tanjur',.66,.62,.08],['vilica',.81,.6,.06],['stol',.5,.8,.22]],
  h10:[['telefon',.28,.4,.12],['banana',.5,.55,.35]],
- h11:[['riba',.42,.36,.22],['bicikl',.5,.75,.24]],
+ h11:[['riba',.42,.36,.22],['cipela',.46,.76,.08],['bicikl',.5,.75,.24]],
  h12:[['cipela',.3,.63,.24],['sir',.78,.63,.18]],
  p01:[['macka',.45,.25,.24],['biljeznica',.54,.6,.2]],
  p02:[['pas',.42,.32,.17],['auto',.5,.72,.3]],
@@ -366,9 +366,10 @@ fw.addEventListener('pointerdown',e=>{if(!FD||!$('fStep2').hidden)return;drawing
 fw.addEventListener('pointermove',e=>{if(!drawing)return;FD.pts.push(pt(e));$('fSvg').firstChild.setAttribute('d',pathD(FD.pts))});
 const endDraw=()=>{if(!drawing)return;drawing=false;const a=FD.pts;if(!a.length)return;
  const xs=a.map(p=>p[0]),ys=a.map(p=>p[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2;
- let best=null,bd=9;(SPOTS[FD.pic]||[]).forEach(sp=>{const d=Math.hypot(sp[1]-cx,sp[2]-cy);const inside=d<=sp[3];const score=inside?sp[3]:1+d;if(score<bd&&d<sp[3]+.15){bd=score;best=sp}});
+ let best=null,bd=9;(SPOTS[FD.pic]||[]).forEach(sp=>{const d=Math.hypot(sp[1]-cx,sp[2]-cy);const inside=d<=sp[3];if(inside&&sp[3]<bd){bd=sp[3];best=sp}});
  if(a.length<4)$('fSvg').innerHTML='<circle cx="'+cx+'" cy="'+cy+'" r=".06" fill="none" stroke="'+(FD.turn===0?'#f06aa6':'#5b8def')+'" stroke-width=".018"/>';
- if(!best){FD.obj=null;$('fStep1').hidden=true;return}
+ if(!best){FD.obj=null;$('fStep1').hidden=true;$('fAsk').textContent='🤷 Ne znam to · I don\'t know that one. Circle something else!';return}
+ $('fAsk').textContent=L.circle(FD.turn);
  FD.obj=OBJ[best[0]];const s=FD.turn;$('fSay').textContent=L.say(s);$('fHear').textContent=L.listen(s);$('fStep1').hidden=false};
 fw.addEventListener('pointerup',endDraw);fw.addEventListener('pointercancel',endDraw);
 const fAns=()=>FD.turn===0?FD.obj[0]:FD.obj[1];

@@ -102,7 +102,7 @@ button:active{transform:translateY(2px)}
 .fwrap svg{position:absolute;inset:0;width:100%;height:100%}
 .fside{width:min(34vw,360px);display:flex;flex-direction:column;gap:14px;align-items:center}
 .fbox{background:#fff;border:3px solid var(--ink);border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;text-align:center}
-@media(orientation:portrait){#findS{flex-direction:column;gap:14px}.fwrap{width:min(88vw,56vh)}.fside{width:min(88vw,520px)}}
+@media(orientation:portrait){#findS{flex-direction:column;gap:10px}.fwrap{width:min(88vw,46vh)}.fbox{padding:12px;gap:8px}.fside{width:min(88vw,520px)}}
 /* parrot */
 .stars{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .star{font-size:40px;padding:4px 12px;min-height:0;line-height:1.2}
@@ -166,6 +166,8 @@ button:active{transform:translateY(2px)}
     <div class="chips"><span class="chip c0" id="fc0"></span><span class="chip c1" id="fc1"></span></div>
     <div class="fbox">
       <p id="fAsk" style="font-size:20px"></p>
+      <button id="fSayHr" style="font-weight:500;font-size:17px">🔊 Upute na hrvatskom · Croatian instructions</button>
+      <p id="fHr" hidden style="font-size:20px;font-weight:700"></p>
       <button class="ok" id="fYes"></button><button id="fNo"></button>
     </div>
     <div class="row"><button id="fPrev">‹</button><button id="fNew" style="font-weight:500;font-size:17px">🖼️ Slika · Picture</button><button id="fNext">›</button></div>
@@ -262,7 +264,7 @@ const L={turn:s=>s===0?'Tani · your turn':(pl()?girls+', vi ste na redu!':girls
  stars:s=>s===0?(pl()?girls+', koliko zvjezdica?':girls+', koliko zvjezdica?')+' · How many stars?':'Tani, how many stars? · Koliko zvjezdica?',
  wins:s=>s===0?'Tani pobjeđuje!':(pl()?'Dora i Ela pobjeđuju!':girls+' pobjeđuje!')};
 // deck item for a side: {pic, cue, ans, hr}
-const item=(s,x)=>s===0?{pic:x[0],cue:'',ans:x[1],hr:true}:{pic:x[0],cue:x[1],ans:x[2],hr:false};
+const item=(s,x)=>s===0?{pic:x[0],cue:'',ans:x[1],hr:true}:{pic:x[0],cue:'',ans:x[2],hr:false};
 const DECK=s=>s===0?TANI:GIRLS;
 
 const drawWho=()=>{$('pG').innerHTML=GOPTS.map(g=>'<button data-who="'+g+'"'+(g===girls?' class="on1"':'')+'>'+g+'</button>').join('')};
@@ -356,7 +358,7 @@ let FD=null;
 const PICS=Object.keys(SPOTS);
 const findStart=()=>{FD={turn:0,pi:Math.random()*PICS.length|0,sc:[0,0]};findPic()};
 const findPic=()=>{FD.pi=(FD.pi+PICS.length)%PICS.length;$('fImg').src='img/'+PICS[FD.pi]+'.jpg';findTurn()};
-const findTurn=()=>{const s=FD.turn;$('fSvg').innerHTML='';$('fWho').textContent=L.turn(s);$('fAsk').textContent=L.circle(s);
+const findTurn=()=>{const s=FD.turn;$('fSvg').innerHTML='';$('fHr').hidden=true;$('fWho').textContent=L.turn(s);$('fAsk').textContent=L.circle(s);
  $('fYes').textContent=L.got(s);$('fNo').textContent=s===0?'✗ Not yet':'✗ Još ne';
  $('fc0').textContent='Tani ★ '+FD.sc[0];$('fc1').textContent=girls+' ★ '+FD.sc[1];show('findS',s)};
 const fw=$('fWrap');let drawing=false,pts=[];
@@ -369,6 +371,8 @@ const endDraw=()=>{if(!drawing)return;drawing=false;if(pts.length<4){const q=pts
 fw.addEventListener('pointerup',endDraw);fw.addEventListener('pointercancel',endDraw);
 $('fYes').onclick=()=>{const s=FD.turn;FD.sc[s]++;party(s,'+1 ★ '+NAME(s),()=>{FD.turn=1-s;findTurn()})};
 $('fNo').onclick=()=>{const s=FD.turn;nope($('fWrap'),()=>{FD.turn=1-s;findTurn()})};
+const fHrText=()=>FD.turn===0?(pl()?girls+', zaokružite nešto! Tani je na redu.':girls+', zaokruži nešto! Tani je na redu.'):(pl()?'Tani, zaokruži nešto! '+girls+', vi ste na redu.':'Tani, zaokruži nešto! '+girls+', ti si na redu.');
+$('fSayHr').onclick=()=>{const t=fHrText();$('fHr').textContent=t;$('fHr').hidden=false;tts(t,true)};
 $('fPrev').onclick=()=>{FD.pi--;findPic()};$('fNext').onclick=()=>{FD.pi++;findPic()};$('fNew').onclick=()=>{FD.pi+=1+(Math.random()*(PICS.length-1)|0);findPic()};
 
 // ---- Parrot: hear it, say it back, the other side gives stars
